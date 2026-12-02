@@ -1,0 +1,15 @@
+{
+  "name": "skyms-malungon",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Sangguniang Kabataan Youth Profiling & Management System - Municipality of Malungon",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}

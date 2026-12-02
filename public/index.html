@@ -23,15 +23,15 @@
         })();
     </script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="shared.js"></script>
     <script src="ui-alerts.js"></script>
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 
-    <!-- Firebase SDK v10 (Compat) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="firebase-config.js"></script>
+    <script src="supabase-config.js"></script>
     <script src="csv-parser.js"></script>
 
     <!-- Linked standard CSS -->
@@ -105,9 +105,18 @@
                         <span id="pendingUsersBadge" class="sync-nav-badge d-none" title="Pending account approvals">0</span>
                     </button>
                 </li>
+                <li class="nav-item" role="presentation" id="tab-database-nav-item" style="display: none;">
+                    <button type="button" class="nav-link" id="tab-database" data-bs-toggle="pill" data-bs-target="#database-view" role="tab" aria-controls="database-view" aria-selected="false" onclick="loadCloudDbSettings()">
+                        <i class="bi bi-database" aria-hidden="true"></i>Cloud DB
+                    </button>
+                </li>
             </ul>
 
             <div class="external-tools-bar" aria-label="Auxiliary tools">
+                <button type="button" class="btn-external-tool" onclick="openEprofilingShareModal()">
+                    <i class="bi bi-qr-code-scan text-primary" aria-hidden="true"></i>
+                    <span>eProfiling Link &amp; QR</span>
+                </button>
                 <a class="btn-external-tool" href="https://script.google.com/macros/s/AKfycbwcqJwkuLxSpj4xj_BSjZA8B7KpEmpW31X_-CZj3CeDda0LeUvwgQogO4heDVGYh1oA/exec" target="_blank" rel="noopener noreferrer">
                     <i class="bi bi-file-earmark-plus text-primary" aria-hidden="true"></i>
                     <span>Form Generator</span>
@@ -129,7 +138,12 @@
                             <i class="bi bi-funnel-fill text-primary" aria-hidden="true"></i>
                             <span>Data Filters</span>
                         </h2>
-                        <span id="filterResultBadge" class="filter-summary-pill">Loading dataset...</span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span id="filterResultBadge" class="filter-summary-pill">Loading dataset...</span>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="jumpToFilteredRegistry()" title="Open filtered records in Registry tab">
+                                <i class="bi bi-table me-1" aria-hidden="true"></i>View in Registry
+                            </button>
+                        </div>
                     </div>
                     <div class="row g-3">
                         <div class="col-6 col-md-4 col-lg-2">
@@ -178,19 +192,21 @@
                     <div id="activeFiltersBar" class="active-filters-bar d-none" aria-live="polite"></div>
                 </section>
 
-                <section id="dashboardStats" class="row g-3 mb-4" aria-label="Key demographic metrics">
+                <section id="dashboardStats" class="row g-3 mb-3" aria-label="Key demographic metrics">
                     <div class="col-sm-6 col-xl-3"><div class="skeleton skeleton-block"></div></div>
                     <div class="col-sm-6 col-xl-3"><div class="skeleton skeleton-block"></div></div>
                     <div class="col-sm-6 col-xl-3"><div class="skeleton skeleton-block"></div></div>
                     <div class="col-sm-6 col-xl-3"><div class="skeleton skeleton-block"></div></div>
                 </section>
 
+                <section id="dashboardSecondaryStats" class="row g-3 mb-4" aria-label="Priority youth and data quality metrics"></section>
+
                 <section class="row g-4" aria-label="Demographic charts">
                     <div class="col-12">
                         <div class="chart-card">
                             <div class="chart-header">
                                 <span class="chart-title"><i class="bi bi-bar-chart-fill text-primary" aria-hidden="true"></i>Population per Barangay</span>
-                                <span class="text-muted small">Youth count by barangay</span>
+                                <span class="text-muted small">Click a bar to filter by Barangay</span>
                             </div>
                             <div id="barangayChart" style="height: 420px;"></div>
                         </div>
@@ -208,6 +224,7 @@
                         <div class="chart-card">
                             <div class="chart-header">
                                 <span class="chart-title"><i class="bi bi-diagram-3-fill text-danger" aria-hidden="true"></i>Tribe Distribution</span>
+                                <span class="text-muted small">Click a slice to filter</span>
                             </div>
                             <div id="tribeChart" style="height: 330px;"></div>
                         </div>
@@ -235,6 +252,25 @@
                                 <span class="chart-title"><i class="bi bi-collection-fill text-secondary" aria-hidden="true"></i>Youth Sector</span>
                             </div>
                             <div id="sectorChart" style="height: 300px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <span class="chart-title"><i class="bi bi-stars text-primary" aria-hidden="true"></i>Top Desired SK Programs</span>
+                                <span class="text-muted small">Based on respondent selections</span>
+                            </div>
+                            <div id="programsChart" style="height: 320px;"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <span class="chart-title"><i class="bi bi-megaphone-fill text-success" aria-hidden="true"></i>Preferred Announcement Mode</span>
+                                <span class="text-muted small">Outreach channel preference</span>
+                            </div>
+                            <div id="outreachChart" style="height: 320px;"></div>
                         </div>
                     </div>
                 </section>
@@ -516,6 +552,59 @@
                     </div>
                 </div>
             </div>
+
+            <!-- SUPABASE CLOUD DATABASE VIEW (Admin Only) -->
+            <div class="tab-pane fade" id="database-view" role="tabpanel" aria-labelledby="tab-database">
+                <section class="cloud-db-card" aria-label="Supabase Cloud Database Configuration">
+                    <div class="cloud-db-header">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="cloud-db-icon-wrap" aria-hidden="true">
+                                <i class="bi bi-database"></i>
+                            </div>
+                            <div>
+                                <h2 class="cloud-db-title">SUPABASE CLOUD DATABASE</h2>
+                                <p class="cloud-db-subtitle mb-0">LIVE YOUTH REGISTRY &amp; MULTI-BARANGAY CLOUD SYNCHRONIZATION</p>
+                            </div>
+                        </div>
+                        <div class="cloud-db-status" id="cloudDbStatusBadge">
+                            <span class="cloud-db-status-dot" aria-hidden="true"></span>
+                            <span id="cloudDbStatusText">CLOUD CONNECTED</span>
+                        </div>
+                    </div>
+
+                    <div class="cloud-db-panel">
+                        <div class="mb-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <label class="cloud-db-label mb-0" for="cloudDbUrlInput">SUPABASE PROJECT URL:</label>
+                                <span class="cloud-db-source" id="cloudDbSourceLabel">SOURCE: BUILD ENVIRONMENT</span>
+                            </div>
+                            <input type="url" id="cloudDbUrlInput" class="form-control cloud-db-input" placeholder="https://your-project-ref.supabase.co" autocomplete="off" spellcheck="false">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="cloud-db-label d-block mb-2" for="cloudDbKeyInput">SUPABASE ANON PUBLIC KEY:</label>
+                            <div class="cloud-db-key-wrap">
+                                <input type="password" id="cloudDbKeyInput" class="form-control cloud-db-input pe-5" placeholder="Enter Supabase anon/publishable key" autocomplete="off" spellcheck="false">
+                                <button type="button" class="cloud-db-eye-btn" id="cloudDbToggleKeyBtn" onclick="toggleCloudDbKeyVisibility()" aria-label="Show anon public key" title="Show / hide key">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <button type="button" class="btn cloud-db-btn-test" id="btnTestCloudDb" onclick="handleTestCloudDbConnection()">
+                                <i class="bi bi-database me-2" aria-hidden="true"></i>TEST CONNECTION
+                            </button>
+                            <button type="button" class="btn cloud-db-btn-save" id="btnSaveCloudDb" onclick="handleSaveCloudDbConnection()">
+                                <i class="bi bi-check-lg me-2" aria-hidden="true"></i>SAVE &amp; CONNECT LIVE
+                            </button>
+                            <button type="button" class="btn cloud-db-btn-reset" id="btnResetCloudDb" onclick="handleResetCloudDbOverride()" title="Reset to Build Environment defaults" aria-label="Reset to Build Environment defaults">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
         </div>
     </main>
 
@@ -598,7 +687,7 @@
 
                     <div id="uploadProgressSection" style="display: none;" class="mb-3">
                         <div class="d-flex justify-content-between small text-secondary mb-1">
-                            <span>Importing records to Cloud Firestore...</span>
+                            <span>Importing records to Supabase...</span>
                             <span id="uploadProgressPercent" class="fw-bold text-primary">0%</span>
                         </div>
                         <div class="progress" style="height: 10px; border-radius: 5px;">
@@ -609,8 +698,48 @@
                 <div class="modal-footer border-0 bg-light rounded-bottom">
                     <button type="button" class="btn btn-light border" data-bs-dismiss="modal" id="btnCancelCsv">Cancel</button>
                     <button type="button" class="btn btn-primary-modern" id="btnStartImport" onclick="startCsvImport()" disabled>
-                        <i class="bi bi-upload me-1"></i> Start Firestore Import
+                        <i class="bi bi-upload me-1"></i> Start Supabase Import
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- eProfiling Link & QR Share Modal -->
+    <div class="modal fade" id="eprofilingShareModal" tabindex="-1" aria-labelledby="eprofilingShareModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="eprofilingShareModalLabel">
+                        <i class="bi bi-qr-code-scan text-primary me-2" aria-hidden="true"></i>Barangay eProfiling Link &amp; QR
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label-modern" for="shareBrgySelect">Select Barangay</label>
+                        <select class="form-select form-control-modern" id="shareBrgySelect" onchange="updateEprofilingShareLink()"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-modern" for="shareBrgyUrl">Direct eProfiling URL</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-modern" id="shareBrgyUrl" readonly>
+                            <button type="button" class="btn btn-outline-primary" onclick="copyEprofilingLink()" title="Copy URL">
+                                <i class="bi bi-clipboard" aria-hidden="true"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-center p-3 rounded-3 border bg-light" id="shareQrContainer" style="min-height: 180px;">
+                        <span class="text-muted small">Generating QR code...</span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light border" onclick="downloadEprofilingQr()">
+                        <i class="bi bi-download me-1" aria-hidden="true"></i>Download QR
+                    </button>
+                    <a id="openEprofilingLinkBtn" href="profiling.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary-modern">
+                        <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Open Form
+                    </a>
                 </div>
             </div>
         </div>

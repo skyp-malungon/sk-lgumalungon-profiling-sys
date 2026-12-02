@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SK Youth Profiling</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <link rel="stylesheet" href="styleprof.css?v=1793276755922">
+  <link rel="icon" href="/favicon.ico" />
+
+</head>
+<body>
+
+<!-- INITIAL INFO MODAL -->
+<div id="infoModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <i class="fas fa-info-circle"></i> About This Profiling
+    </div>
+    <div class="modal-body">
+      <p>
+        This profiling activity is conducted in accordance with Municipal Ordinance No. 2026-275-16, entitled “An Ordinance Establishing the Municipal Youth Profiling Program and Tool in all Sangguniang Kabataan within the Municipality of Malungon, Providing its Guidelines, Implementation Mechanism, and for Other Purposes,” authored by Hon. Jerico A. Tanduyan.
+      </p>
+      <p>
+        This initiative aims to gather essential information about the youth in our community to better understand your needs, interests, and aspirations. The data collected will help the local government and youth leaders design more relevant programs, activities, and services that support your growth and well-being.
+      </p>
+      <p>
+        Your participation is important and highly valued. Rest assured that all information you provide will be handled with confidentiality and used solely for planning and development purposes.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-proceed" id="btnCloseModal">
+        Proceed to Registration <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <header>
+    <img src="/favicon.ico" alt="SK Logo" style="height: 40px; width: 40px; object-fit: contain;">
+    <h1>SK Youth Profiling</h1>
+  </header>
+
+  <main>
+    <!-- FORM CLOSED SCREEN -->
+    <section id="step-closed" class="card hidden" style="text-align: center; padding: 60px 20px;">
+      <i class="fas fa-lock" style="font-size: 4rem; color: #adb5bd; margin-bottom: 20px;"></i>
+      <div class="card-title">Registration Closed</div>
+      <div class="card-subtitle" style="margin-top: 15px; font-size: 1.1rem; line-height: 1.6;">
+        We are not accepting new responses at this time. Please contact your local SK Council or the Local Youth Development Office for more information.
+      </div>
+    </section>
+
+    <!-- STEP 1: PROFILING FORM -->
+    <section id="step-form" class="card">
+      <div class="card-title">Registration Form</div>
+      <div class="card-subtitle">
+        Please fill out your details accurately.
+      </div>
+
+      <!-- Dynamic Welcome Banner -->
+      <div id="welcomeBanner" style="display: none; margin-top: 15px; margin-bottom: 20px; padding: 15px; background-color: #e0f7fa; color: #006064; border-radius: 8px; font-weight: 600; text-align: center; border: 1px solid #b2ebf2; font-size: 1.05rem;">
+      </div>
+
+      <form id="surveyForm" autocomplete="off">
+        <!-- Stepper Progress Header -->
+        <div class="stepper-header">
+          <div class="stepper-info">
+            <span class="stepper-badge" id="stepBadge"><i class="fas fa-layer-group"></i> Section 1 of 7</span>
+            <span class="stepper-title" id="stepTitle">Personal Information</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width: 14.3%;"></div>
+          </div>
+        </div>
+
+        <!-- ================= SECTION 1 ================= -->
+        <div class="form-section active" data-section="1">
+          <div class="section-title"><i class="fas fa-user"></i> I. Personal Information</div>
+
+          <div class="field-group" id="barangayFieldGroup">
+            <label for="barangay">Barangay *</label>
+            <select id="barangay" name="barangay" required>
+              <option value="">Select Barangay</option>
+              <option value="01">Alkikan</option>
+              <option value="02">Ampon</option>
+              <option value="03">Atlae</option>
+              <option value="04">Banahaw</option>
+              <option value="05">Banate</option>
+              <option value="06">Blaan</option>
+              <option value="07">Datal Batong</option>
+              <option value="08">Datal Bila</option>
+              <option value="09">Datal Tampal</option>
+              <option value="10">J.P. Laurel</option>
+              <option value="11">Kawayan</option>
+              <option value="12">Kibala</option>
+              <option value="13">Kiblat</option>
+              <option value="14">Kinabalan</option>
+              <option value="15">Lower Mainit</option>
+              <option value="16">Lutay</option>
+              <option value="17">Malabod</option>
+              <option value="18">Malalag Cogon</option>
+              <option value="19">Malandag</option>
+              <option value="20">Malungon Gamay</option>
+              <option value="21">Nagpan</option>
+              <option value="22">Panamin</option>
+              <option value="23">Poblacion</option>
+              <option value="24">San Juan</option>
+              <option value="25">San Miguel</option>
+              <option value="26">San Roque</option>
+              <option value="27">Talus</option>
+              <option value="28">Tamban</option>
+              <option value="29">Upper Biangan</option>
+              <option value="30">Upper Lumabat</option>
+              <option value="31">Upper Mainit</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="last_name">Last Name *</label>
+            <input type="text" id="last_name" name="last_name" placeholder="Last Name" required autocapitalize="characters">
+          </div>
+
+          <div class="row-inline">
+            <div class="field-group">
+              <label for="first_name">First Name *</label>
+              <input type="text" id="first_name" name="first_name" placeholder="First Name" required autocapitalize="characters">
+            </div>
+            <div class="field-group">
+              <label for="middle_name">Middle Name</label>
+              <input type="text" id="middle_name" name="middle_name" placeholder="Middle Name (Optional)" autocapitalize="characters">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="nickname">Nickname</label>
+            <input type="text" id="nickname" name="nickname" placeholder="Alias" autocapitalize="characters">
+          </div>
+
+          <div class="row-inline">
+            <div class="field-group">
+              <label for="sex">Sex</label>
+              <select id="sex" name="sex">
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="dob">Date of Birth</label>
+              <input type="date" id="dob" name="dob">
+            </div>
+          </div>
+
+          <div class="row-inline">
+            <div class="field-group">
+              <label for="age">Age</label>
+              <input type="number" id="age" name="age" min="0" readonly placeholder="Auto">
+            </div>
+            <div class="field-group">
+              <label for="pob">Place of Birth</label>
+              <input type="text" id="pob" name="pob" autocapitalize="characters">
+            </div>
+          </div>
+
+          <div class="row-inline">
+            <div class="field-group">
+              <label for="civil_status">Civil Status</label>
+              <select id="civil_status" name="civil_status">
+                <option value="">Select</option>
+                <option value="Single">Single</option>
+                <option value="Married">Married</option>
+                <option value="Widowed">Widowed</option>
+                <option value="Separated">Separated</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="tribe">Tribe / Ethnicity</label>
+              <select id="tribe" name="tribe">
+                <option value="">Select Tribe</option>
+                <option value="Blaan">Blaan</option>
+                <option value="Tagakaulo">Tagakaulo</option>
+                <option value="Others">Others (Please Specify)</option>
+              </select>
+              <input type="text" id="tribe_other" name="tribe_other" placeholder="Please specify your Tribe / Ethnicity" class="hidden" style="margin-top: 8px;" autocapitalize="characters">
+            </div>
+          </div>
+
+          <div class="row-inline">
+            <div class="field-group">
+              <label for="citizenship">Citizenship</label>
+              <input type="text" id="citizenship" name="citizenship" value="Filipino" readonly>
+            </div>
+            <div class="field-group">
+              <label for="religion">Religion (Optional)</label>
+              <input type="text" id="religion" name="religion" autocapitalize="characters">
+            </div>
+          </div>
+
+          <div class="row-inline">
+            <div class="field-group">
+              <label for="sitio_purok">Sitio / Purok</label>
+              <select id="sitio_purok" name="sitio_purok" disabled>
+                <option value="">Select Barangay First</option>
+              </select>
+              <input type="text" id="sitio_purok_other" name="sitio_purok_other" placeholder="Please specify Sitio / Purok" class="hidden" style="margin-top: 8px;" autocapitalize="characters">
+            </div>
+            <div class="field-group">
+              <label for="address">Home Address</label>
+              <input type="text" id="address" name="address" autocapitalize="characters">
+            </div>
+          </div>
+
+          <div class="row-inline">
+            <div class="field-group">
+              <label for="contact_no">Contact Number</label>
+              <input type="text" id="contact_no" name="contact_no" placeholder="09XX XXX XXXX">
+            </div>
+            <div class="field-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="email@example.com">
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= SECTION 2 ================= -->
+        <div class="form-section" data-section="2" style="display: none;">
+          <div class="section-title"><i class="fas fa-graduation-cap"></i> II. Educational & Employment</div>
+
+          <div class="field-group">
+            <label for="educ_status">Current Educational Status</label>
+            <select id="educ_status" name="educ_status">
+              <option value="">Select</option>
+              <option value="In-School Youth">In-School Youth</option>
+              <option value="Out-of-School Youth">Out-of-School Youth</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="highest_educ">Highest Educational Attainment</label>
+            <select id="highest_educ" name="highest_educ">
+              <option value="">Select</option>
+              <option value="Elementary">Elementary</option>
+              <option value="Junior HS">Junior HS</option>
+              <option value="Senior HS">Senior HS</option>
+              <option value="Vocational">Vocational</option>
+              <option value="College">College</option>
+              <option value="Post-Graduate">Post-Graduate</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="school">Name of School/Institution (if enrolled)</label>
+            <input type="text" id="school" name="school" list="schools_datalist" placeholder="Select or type school name" autocomplete="off" autocapitalize="characters">
+            <datalist id="schools_datalist"></datalist>
+          </div>
+
+          <div class="field-group">
+            <label for="course">Course/Strand (if applicable)</label>
+            <input type="text" id="course" name="course" list="colleges_datalist" placeholder="Select or type course / strand" autocomplete="off" autocapitalize="characters">
+            <datalist id="colleges_datalist"></datalist>
+          </div>
+
+          <div class="field-group">
+            <label for="employment_status">Occupation / Employment Status</label>
+            <select id="employment_status" name="employment_status">
+              <option value="">Select</option>
+              <option value="Student">Student</option>
+              <option value="Employed">Employed</option>
+              <option value="Self-Employed">Self-Employed</option>
+              <option value="Unemployed">Unemployed</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="nature_of_work">Nature of Work (if employed)</label>
+            <select id="nature_of_work" name="nature_of_work">
+              <option value="">Select</option>
+              <option value="Administrative / Clerical">Administrative / Clerical</option>
+              <option value="Professional / Technical">Professional / Technical</option>
+              <option value="Education / Teaching">Education / Teaching</option>
+              <option value="Health / Medical Services">Health / Medical Services</option>
+              <option value="Social & Community Development">Social & Community Development</option>
+              <option value="Protective & Security Services">Protective & Security Services</option>
+              <option value="Agriculture / Forestry / Fisheries">Agriculture / Forestry / Fisheries</option>
+              <option value="Skilled Trades / Technical Services">Skilled Trades / Technical Services</option>
+              <option value="Manufacturing / Production">Manufacturing / Production</option>
+              <option value="Sales / Service / Hospitality">Sales / Service / Hospitality</option>
+              <option value="Transport / Logistics">Transport / Logistics</option>
+              <option value="ICT / Digital Services">ICT / Digital Services</option>
+              <option value="Creative / Arts / Media">Creative / Arts / Media</option>
+              <option value="Business / Entrepreneurship">Business / Entrepreneurship</option>
+              <option value="Domestic / Personal Services">Domestic / Personal Services</option>
+              <option value="Overseas / Contractual Work">Overseas / Contractual Work</option>
+              <option value="Student / Not Currently Employed">Student / Not Currently Employed</option>
+            </select>
+          </div>
+
+          <div class="row-inline">
+            <div class="field-group">
+              <label for="skills">Skills / Talents</label>
+              <input type="text" id="skills" name="skills" autocapitalize="characters">
+            </div>
+            <div class="field-group">
+              <label for="languages">Languages Spoken</label>
+              <select id="languages" name="languages">
+                <option value="">Select</option>
+                <option value="Blaan">Blaan</option>
+                <option value="Tagakaulo">Tagakaulo</option>
+                <option value="Filipino">Filipino (Tagalog)</option>
+                <option value="English">English</option>
+                <option value="Cebuano">Cebuano (Bisaya)</option>
+                <option value="Hiligaynon">Hiligaynon (Ilonggo)</option>
+                <option value="Ilocano">Ilocano</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= SECTION 3 ================= -->
+        <div class="form-section" data-section="3" style="display: none;">
+          <div class="section-title"><i class="fas fa-users"></i> III. Involvement & Participation</div>
+
+          <div class="field-group">
+            <label for="youth_org_member">Member of any youth organization?</label>
+            <select id="youth_org_member" name="youth_org_member">
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+
+          <div id="org_fields" class="hidden-section">
+            <div class="field-group">
+              <label for="orgs">If yes, specify organization(s)</label>
+              <input type="text" id="orgs" name="orgs" autocapitalize="characters">
+            </div>
+
+            <div class="field-group">
+              <label for="lead_pos">Leadership Position (if any)</label>
+              <input type="text" id="lead_pos" name="lead_pos" autocapitalize="characters">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="volunteer_activities">Volunteer Activities Involved In</label>
+            <textarea id="volunteer_activities" name="volunteer_activities" placeholder="List activities here..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label>Areas of Interest (Select all that apply)</label>
+            <div class="chip-group" id="interestsGroup"></div>
+          </div>
+        </div>
+
+        <!-- ================= SECTION 4 ================= -->
+        <div class="form-section" data-section="4" style="display: none;">
+          <div class="section-title"><i class="fas fa-id-badge"></i> IV. Youth Sector Identification</div>
+          <div class="field-group">
+            <label>Select Sector(s) (Select all that apply)</label>
+            <div class="chip-group" id="sectorGroup"></div>
+          </div>
+        </div>
+
+        <!-- ================= SECTION 5 ================= -->
+        <div class="form-section" data-section="5" style="display: none;">
+          <div class="section-title"><i class="fas fa-home"></i> V. Household & Community</div>
+
+          <div class="field-group">
+            <label for="hh_members">Total Household Members</label>
+            <input type="number" id="hh_members" name="hh_members" min="0" placeholder="e.g. 5">
+          </div>
+
+          <div class="field-group">
+            <label>Estimated Monthly Household Income</label>
+            <div class="chip-group" id="incomeGroup"></div>
+          </div>
+
+          <div class="row-inline">
+            <div class="field-group">
+              <label>Access to Internet</label>
+              <div class="chip-group" id="internetAccessGroup"></div>
+            </div>
+            <div class="field-group">
+              <label>Connection Type</label>
+              <div class="chip-group" id="internetTypeGroup"></div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Preferred Mode of Receiving Announcements</label>
+            <div class="chip-group" id="announceModeGroup"></div>
+          </div>
+        </div>
+
+        <!-- ================= SECTION 6 ================= -->
+        <div class="form-section" data-section="6" style="display: none;">
+          <div class="section-title"><i class="fas fa-bullseye"></i> VI. Aspirations & Needs</div>
+
+          <div class="field-group">
+            <label for="goals">Top 3 personal goals in the next 5 years</label>
+            <textarea id="goals" name="goals" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label>Programs you want SK/LGU to offer</label>
+            <div class="chip-group" id="programsGroup"></div>
+          </div>
+
+          <div class="field-group">
+            <label>How would you like to participate in community projects?</label>
+            <div class="chip-group" id="participationGroup"></div>
+          </div>
+        </div>
+
+        <!-- ================= SECTION 7 ================= -->
+        <div class="form-section" data-section="7" style="display: none;">
+          <div class="section-title"><i class="fas fa-user-shield"></i> VII. Data Privacy & Signature</div>
+          <div class="note">
+            <i class="fas fa-shield-alt"></i> Pursuant to Republic Act No. 10173 (Data Privacy Act of 2012), all information provided in this form shall be kept confidential and used solely for youth development planning, program implementation, and policy formulation by the Sangguniang Kabataan, the Local Youth Development Office (LYDO), and the Local Government Unit (LGU) of Malungon.
+            <br><br>
+            Your data will not be shared with third parties without your consent. You have the right to access, correct, or withdraw your information by coordinating with your local SK Council.
+            <br><br>
+            By checking the box below, you certify that the information provided is true and correct to the best of your knowledge and that you voluntarily consent to the collection and processing of your data for youth development purposes.
+          </div>
+
+          <div class="privacy-agreement" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
+            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; margin: 0;">
+              <input type="checkbox" id="privacyConsent" name="privacyConsent" style="width: 20px; height: 20px; margin-top: 2px; cursor: pointer;">
+              <span style="font-weight: 600; font-size: 0.95rem; color: #333;">I have read and agree to the Data Privacy terms stated above.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Multi-Step Navigation Controls Bar -->
+        <div class="stepper-nav">
+          <button type="button" class="btn btn-nav-prev" id="btnPrevSection" style="display: none;">
+            <i class="fas fa-arrow-left"></i> Back
+          </button>
+          <button type="button" class="btn btn-nav-next" id="btnNextSection">
+            Next <i class="fas fa-arrow-right"></i>
+          </button>
+          <button type="button" class="btn" id="btnSaveForm" disabled style="display: none; opacity: 0.5; cursor: not-allowed;">
+            <i class="fas fa-cloud-upload-alt"></i> Submit Registration
+          </button>
+        </div>
+</form>
+    </section>
+
+    <!-- STEP 2: RESULT / QR DISPLAY -->
+    <section id="step-qr" class="card hidden">
+      
+      <!-- Dynamic Upload Status Alert -->
+      <div id="uploadSuccessAlert" class="success-badge hidden">
+        <i class="fas fa-check-circle"></i> Registration Successful
+      </div>
+      <div id="uploadFailedAlert" class="success-badge hidden" style="color: var(--danger); background: #fef2f2;">
+        <i class="fas fa-exclamation-circle"></i> Saved on Device (Will Auto-Sync When Online)
+      </div>
+
+      <div class="card-title">Thank You!</div>
+      <div class="card-subtitle">
+        Your youth profile has been recorded. Here is your tracking profile.
+      </div>
+
+      <div class="qr-box">
+        <!-- The Tracking Number will display here -->
+        <div class="form-no-display" id="qrFormNoLabel">Generating ID...</div>
+        <div class="qr-placeholder" id="qrContainer"></div>
+      </div>
+
+      <div class="btn-bar">
+        <button class="btn" id="btnNewRespondent" type="button">
+          Submit Another Response
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Snackbar -->
+<div class="toast" id="toast">
+  <i class="fas fa-info-circle"></i>
+  <span id="toastText">Message.</span>
+</div>
+
+<!-- Scripts -->
+<script>
+  // Handle the Info Modal Behavior
+  document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('infoModal');
+    const btnClose = document.getElementById('btnCloseModal');
+    
+    // Prevent scrolling behind the modal
+    document.body.style.overflow = 'hidden';
+    
+    btnClose.addEventListener('click', function() {
+      // Hide the modal with a smooth scale/fade or just display none
+      modal.style.display = 'none';
+      // Restore scrolling
+      document.body.style.overflow = '';
+    });
+  });
+</script>
+<!-- Supabase JS SDK v2 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="shared.js"></script>
+<script src="supabase-config.js"></script>
+<script src="prof.js?v=2"></script>
+</body>
+</html>

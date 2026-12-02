@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SK Youth Profiling – Mobile</title>
+  <!-- Prevents zooming on input focus in mobile browsers -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+  <style>
+    /* Modern Native Mobile Color Palette & Variables */
+    :root {
+      --primary: #4338ca;         /* Deep Indigo */
+      --primary-hover: #3730a3;
+      --primary-light: #e0e7ff;
+      --bg: #f3f4f6;              /* Light Gray */
+      --surface: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #d1d5db;
+      --border-focus: #818cf8;
+      --danger: #ef4444;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --app-height: 100vh;       /* Changed from 100dvh for legacy device support */
+    }
+
+    * { 
+      box-sizing: border-box; 
+      -webkit-tap-highlight-color: transparent; /* Removes blue tap highlight on mobile */
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: var(--app-height);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Header Styling */
+    header {
+      padding: 16px 20px;
+      background: var(--surface);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header i {
+      color: var(--primary);
+      font-size: 20px;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      height: 4px;
+      background: var(--primary-light);
+      width: 100%;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 33%;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    main {
+      flex: 1;
+      padding: 20px 16px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Cards & Animations */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+      margin-bottom: 20px;
+      animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-indicator {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    /* Form Inputs */
+    .field-group {
+      margin-bottom: 20px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .field-group small {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px; /* 16px prevents iOS auto-zoom */
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      appearance: none; /* Removes native styling on mobile */
+      -webkit-appearance: none;
+    }
+
+    /* Add custom arrow for selects */
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
+    }
+
+    input:read-only {
+      background-color: var(--bg);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row-inline > .field-group {
+      flex: 1;
+      margin-bottom: 20px;
+    }
+
+    /* Modern Chips / Toggles */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .chip input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    /* Active state added via JS for broad WebView support */
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Buttons */
+    .btn-bar {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 14px 20px;
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      transition: transform 0.1s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.secondary { 
+      background: var(--surface); 
+      color: var(--text-main); 
+      border: 1.5px solid var(--border);
+      box-shadow: none;
+    }
+    
+    .btn.secondary:active {
+      background: var(--bg);
+    }
+
+    /* Section Headers in Form */
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 32px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+      display: flex;
+      align-items: center;
+    }
+
+    /* QR Code Display */
+    .qr-box {
+      margin-top: 24px;
+      text-align: center;
+      padding: 24px;
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border);
+    }
+
+    .qr-placeholder {
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    #qrContainer img {
+      image-rendering: pixelated;
+      width: 100% !important;
+      height: 100% !important;
+      background: #ffffff;
+    }
+
+    .form-no-display {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    /* Utilities */
+    .hidden { display: none !important; }
+    .hidden-section { display: none; }
+
+    .note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: -8px;
+      margin-bottom: 20px;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--primary);
+    }
+
+    /* Toast Snackbar */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(150%);
+      background: #323232;
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s;
+      z-index: 999;
+      width: max-content;
+      max-width: 90%;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    input[autocapitalize="characters"] {
+      text-transform: uppercase;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    
+    input[autocapitalize="characters"]::placeholder {
+      text-transform: none;
+      font-weight: normal;
+      letter-spacing: normal;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <i class="fas fa-clipboard-check"></i>
+    <h1>SK Youth Profiling</h1>
+  </header>
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <main>
+    <!-- STEP 1: LOGIN -->
+    <section id="step-login" class="card">
+      <div class="step-indicator">Step 1 of 3</div>
+      <div class="card-title">Collector Login</div>
+      <div class="card-subtitle">
+        Select your assigned location and year to start collecting data.
+      </div>
+
+      <div class="field-group">
+        <label for="loginBarangay">Barangay Name *</label>
+        <select id="loginBarangay" required>
+          <option value="">Select Barangay</option>
+          <option value="01">Alkikan</option>
+          <option value="02">Ampon</option>
+          <option value="03">Atlae</option>
+          <option value="04">Banahaw</option>
+          <option value="05">Banate</option>
+          <option value="06">Blaan</option>
+          <option value="07">Datal Batong</option>
+          <option value="08">Datal Bila</option>
+          <option value="09">Datal Tampal</option>
+          <option value="10">J.P. Laurel</option>
+          <option value="11">Kawayan</option>
+          <option value="12">Kibala</option>
+          <option value="13">Kiblat</option>
+          <option value="14">Kinabalan</option>
+          <option value="15">Lower Mainit</option>
+          <option value="16">Lutay</option>
+          <option value="17">Malabod</option>
+          <option value="18">Malalag Cogon</option>
+          <option value="19">Malandag</option>
+          <option value="20">Malungon Gamay</option>
+          <option value="21">Nagpan</option>
+          <option value="22">Panamin</option>
+          <option value="23">Poblacion</option>
+          <option value="24">San Juan</option>
+          <option value="25">San Miguel</option>
+          <option value="26">San Roque</option>
+          <option value="27">Talus</option>
+          <option value="28">Tamban</option>
+          <option value="29">Upper Biangan</option>
+          <option value="30">Upper Lumabat</option>
+          <option value="31">Upper Mainit</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="loginYear">Year *</label>
+        <select id="loginYear" required>
+          <option value="">Select Year</option>
+          <option value="25" selected>2025</option>
+          <option value="26">2026</option>
+          <option value="27">2027</option>
+          <option value="28">2028</option>
+          <option value="29">2029</option>
+          <option value="30">2030</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="loginCollector">SK Data Collector Name *</label>
+        <input type="text" id="loginCollector" placeholder="e.g. Juan Dela Cruz" required autocapitalize="characters">
+      </div>
+
+      <div class="btn-bar">
+        <button class="btn" id="btnLoginProceed" type="button">
+          Continue <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: FORM NO -->
+    <section id="step-formno" class="card hidden">
+      <div class="step-indicator">Step 2 of 3</div>
+      <div class="card-title">Setup Form Number</div>
+      <div class="card-subtitle">
+        Enter the last 5 digits of the physical form. We will generate the full tracking ID.
+      </div>
+
+      <div class="field-group">
+        <label for="serialInput">Form Serial (Last 5 digits) *</label>
+        <input type="number" id="serialInput" placeholder="00001" min="1" max="99999">
+        <small>Example: Type "12" for 00012</small>
+      </div>
+
+      <div class="field-group">
+        <label>Generated Tracking Number</label>
+        <div id="fullFormNoPreview" style="font-size:18px; font-weight:700; color: var(--primary); background: var(--primary-light); padding: 12px; border-radius: var(--radius-md); text-align: center; margin-top: 4px;">
+          SK-Mal-XX-YY-00000
+        </div>
+      </div>
+
+      <div class="btn-bar">
+        <button class="btn secondary" id="btnFormNoBack" type="button">
+          <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <button class="btn" id="btnFormNoProceed" type="button">
+          Start Interview <i class="fas fa-play"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: PROFILING FORM -->
+    <section id="step-form" class="card hidden">
+      <div class="step-indicator">Step 3 of 3</div>
+      <div class="card-title">Respondent Data</div>
+      <div class="card-subtitle">
+        <i class="fas fa-map-marker-alt"></i> <span id="summaryBarangay"></span> &nbsp;•&nbsp; <i class="fas fa-file-alt"></i> <span id="summaryFormNo"></span>
+      </div>
+
+      <form id="surveyForm" autocomplete="off">
+        
+        <div class="section-title">I. Personal Information</div>
+
+        <div class="field-group">
+          <label for="full_name">Full Name *</label>
+          <input type="text" id="full_name" name="full_name" placeholder="Last Name, First Name M.I." required autocapitalize="characters">
+        </div>
+
+        <div class="field-group">
+          <label for="nickname">Nickname</label>
+          <input type="text" id="nickname" name="nickname" placeholder="Alias" autocapitalize="characters">
+        </div>
+
+        <div class="row-inline">
+          <div class="field-group">
+            <label for="sex">Sex</label>
+            <select id="sex" name="sex">
+              <option value="">Select</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" name="dob">
+          </div>
+        </div>
+
+        <div class="row-inline">
+          <div class="field-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" name="age" min="0" readonly placeholder="Auto">
+          </div>
+          <div class="field-group">
+            <label for="pob">Place of Birth</label>
+            <input type="text" id="pob" name="pob" autocapitalize="characters">
+          </div>
+        </div>
+
+        <div class="row-inline">
+          <div class="field-group">
+            <label for="civil_status">Civil Status</label>
+            <select id="civil_status" name="civil_status">
+              <option value="">Select</option>
+              <option>Single</option>
+              <option>Married</option>
+              <option>Widowed</option>
+              <option>Separated</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="tribe">Tribe</label>
+            <select id="tribe" name="tribe">
+              <option value="">Select</option>
+              <option value="BLA">Blaan</option>
+              <option value="TAG">Tagakaulo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-inline">
+          <div class="field-group">
+            <label for="citizenship">Citizenship</label>
+            <input type="text" id="citizenship" name="citizenship" readonly>
+          </div>
+          <div class="field-group">
+            <label for="religion">Religion (Optional)</label>
+            <input type="text" id="religion" name="religion" autocapitalize="characters">
+          </div>
+        </div>
+
+        <div class="row-inline">
+          <div class="field-group">
+            <label for="sitio_purok">Sitio/Purok</label>
+            <input type="text" id="sitio_purok" name="sitio_purok" autocapitalize="characters">
+          </div>
+          <div class="field-group">
+            <label for="address">Address</label>
+            <input type="text" id="address" name="address" autocapitalize="characters">
+          </div>
+        </div>
+
+        <div class="row-inline">
+          <div class="field-group">
+            <label for="contact_no">Contact Number</label>
+            <input type="text" id="contact_no" name="contact_no" placeholder="09XX XXX XXXX">
+          </div>
+          <div class="field-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="email@example.com">
+          </div>
+        </div>
+
+        <div class="section-title">II. Educational & Employment</div>
+
+        <div class="field-group">
+          <label for="educ_status">Current Educational Status</label>
+          <select id="educ_status" name="educ_status">
+            <option value="">Select</option>
+            <option>In-School Youth</option>
+            <option>Out-of-School Youth</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="highest_educ">Highest Educational Attainment</label>
+          <select id="highest_educ" name="highest_educ">
+            <option value="">Select</option>
+            <option>Elementary</option>
+            <option>Junior HS</option>
+            <option>Senior HS</option>
+            <option>Vocational</option>
+            <option>College</option>
+            <option>Post-Graduate</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="school">Name of School/Institution (if enrolled)</label>
+          <input type="text" id="school" name="school" autocapitalize="characters">
+        </div>
+
+        <div class="field-group">
+          <label for="course">Course/Strand (if applicable)</label>
+          <input type="text" id="course" name="course" autocapitalize="characters">
+        </div>
+
+        <div class="field-group">
+          <label for="employment_status">Occupation / Employment Status</label>
+          <select id="employment_status" name="employment_status">
+            <option value="">Select</option>
+            <option>Student</option>
+            <option>Employed</option>
+            <option>Self-Employed</option>
+            <option>Unemployed</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="nature_of_work">Nature of Work (if employed)</label>
+          <select id="nature_of_work" name="nature_of_work">
+            <option value="">Select</option>
+            <option value="ADM">Administrative / Clerical</option>
+            <option value="PRO">Professional / Technical</option>
+            <option value="EDU">Education / Teaching</option>
+            <option value="HLT">Health / Medical Services</option>
+            <option value="SOC">Social & Community Development</option>
+            <option value="SEC">Protective & Security Services</option>
+            <option value="AGR">Agriculture / Forestry / Fisheries</option>
+            <option value="SKL">Skilled Trades / Technical Services</option>
+            <option value="MAN">Manufacturing / Production</option>
+            <option value="SAL">Sales / Service / Hospitality</option>
+            <option value="TRN">Transport / Logistics</option>
+            <option value="ICT">ICT / Digital Services</option>
+            <option value="CRE">Creative / Arts / Media</option>
+            <option value="BUS">Business / Entrepreneurship</option>
+            <option value="DOM">Domestic / Personal Services</option>
+            <option value="OFW">Overseas / Contractual Work</option>
+            <option value="STU">Student / Not Currently Employed</option>
+          </select>
+        </div>
+
+        <div class="row-inline">
+          <div class="field-group">
+            <label for="skills">Skills / Talents</label>
+            <input type="text" id="skills" name="skills" autocapitalize="characters">
+          </div>
+          <div class="field-group">
+            <label for="languages">Languages Spoken</label>
+            <select id="languages" name="languages">
+              <option value="">Select</option>
+              <option value="BLA">Blaan</option>
+              <option value="TAG">Tagakaulo</option>
+              <option value="FIL">Filipino (Tagalog)</option>
+              <option value="ENG">English</option>
+              <option value="CEB">Cebuano (Bisaya)</option>
+              <option value="HIL">Hiligaynon (Ilonggo)</option>
+              <option value="ILO">Ilocano</option>
+              <option value="WAR">Waray</option>
+              <option value="KAP">Kapampangan</option>
+              <option value="PAN">Pangasinense</option>
+              <option value="BIC">Bicolano</option>
+              <option value="CHA">Chavacano</option>
+              <option value="MAR">Maranao</option>
+              <option value="MAG">Maguindanaon</option>
+              <option value="TAU">Tausug</option>
+              <option value="SAM">Sama-Bajau</option>
+              <option value="MAN">Manobo</option>
+              <option value="TBO">T'boli</option>
+              <option value="HIG">Higaonon</option>
+              <option value="SUB">Subanen</option>
+              <option value="KAN">Kankanaey</option>
+              <option value="IFU">Ifugao</option>
+              <option value="KAL">Kalinga</option>
+              <option value="IBA">Ibanag</option>
+              <option value="IVA">Ivatan</option>
+              <option value="AKL">Aklanon</option>
+              <option value="MAS">Masbateño</option>
+              <option value="SUR">Surigaonon</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">III. Involvement & Participation</div>
+
+        <div class="field-group">
+          <label for="youth_org_member">Member of any youth organization?</label>
+          <select id="youth_org_member" name="youth_org_member">
+            <option value="">Select</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+
+        <div id="org_fields" class="hidden-section">
+          <div class="field-group">
+            <label for="orgs">If yes, specify organization(s)</label>
+            <input type="text" id="orgs" name="orgs" autocapitalize="characters">
+          </div>
+
+          <div class="field-group">
+            <label for="lead_pos">Leadership Position (if any)</label>
+            <input type="text" id="lead_pos" name="lead_pos" autocapitalize="characters">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="volunteer_activities">Volunteer Activities Involved In</label>
+          <textarea id="volunteer_activities" name="volunteer_activities" placeholder="List activities here..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <label>Areas of Interest (Select multiple)</label>
+          <div class="chip-group" id="interestsGroup"></div>
+        </div>
+
+        <div class="section-title">IV. Youth Sector Identification</div>
+        <div class="field-group">
+          <label>Select Sector(s)</label>
+          <div class="chip-group" id="sectorGroup"></div>
+        </div>
+
+        <div class="section-title">V. Household & Community</div>
+
+        <div class="field-group">
+          <label for="hh_members">Total Household Members</label>
+          <input type="number" id="hh_members" name="hh_members" min="0">
+        </div>
+
+        <div class="field-group">
+          <label>Estimated Monthly Household Income</label>
+          <div class="chip-group" id="incomeGroup"></div>
+        </div>
+
+        <div class="row-inline">
+          <div class="field-group">
+            <label>Access to Internet</label>
+            <div class="chip-group" id="internetAccessGroup"></div>
+          </div>
+          <div class="field-group">
+            <label>Connection Type</label>
+            <div class="chip-group" id="internetTypeGroup"></div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Preferred Mode of Receiving Announcements</label>
+          <div class="chip-group" id="announceModeGroup"></div>
+        </div>
+
+        <div class="section-title">VI. Aspirations & Needs</div>
+
+        <div class="field-group">
+          <label for="goals">Top 3 personal goals in the next 5 years</label>
+          <textarea id="goals" name="goals" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <label>Programs you want SK/LGU to offer</label>
+          <div class="chip-group" id="programsGroup"></div>
+        </div>
+
+        <div class="field-group">
+          <label>How would you like to participate in community projects?</label>
+          <div class="chip-group" id="participationGroup"></div>
+        </div>
+
+        <div class="section-title">VII. Data Privacy & Signature</div>
+        <div class="note">
+          <i class="fas fa-shield-alt"></i> Pursuant to RA 10173 (Data Privacy Act of 2012), all information will be used only for youth development planning and kept confidential.
+        </div>
+
+        <div class="row-inline">
+          <div class="field-group">
+            <label for="date_accomplished">Date Accomplished</label>
+            <input type="date" id="date_accomplished" name="date_accomplished">
+          </div>
+          <div class="field-group">
+            <label for="date_received">Date Received</label>
+            <input type="date" id="date_received" name="date_received">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="data_collector_name">Name of SK Data Collector</label>
+          <input type="text" id="data_collector_name" name="data_collector_name" autocapitalize="characters" readonly>
+        </div>
+
+        <div class="btn-bar" style="margin-top: 32px; border-top: 1px solid var(--border); padding-top: 24px;">
+          <button type="button" class="btn secondary" id="btnFormBack">
+            <i class="fas fa-arrow-left"></i> Back
+          </button>
+          <button type="button" class="btn" id="btnSaveForm">
+            <i class="fas fa-qrcode"></i> Generate QR
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 4: QR DISPLAY -->
+    <section id="step-qr" class="card hidden">
+      <div class="step-indicator">Success!</div>
+      <div class="card-title">QR Code Generated</div>
+      <div class="card-subtitle">
+        Screenshot this QR or scan it with the master device to upload data.
+      </div>
+
+      <div class="qr-box">
+        <div class="form-no-display" id="qrFormNoLabel"></div>
+        <div class="qr-placeholder" id="qrContainer"></div>
+        <small style="color: var(--text-muted);"><i class="fas fa-camera"></i> Tip: Long-press then screenshot</small>
+      </div>
+
+      <div class="btn-bar">
+        <button class="btn" id="btnNewRespondent" type="button">
+          <i class="fas fa-user-plus"></i> Add New Respondent
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Snackbar -->
+<div class="toast" id="toast">
+  <i class="fas fa-info-circle"></i>
+  <span id="toastText">Message.</span>
+</div>
+
+<script>
+  var state = {
+    barangayCode: "",
+    barangayName: "",
+    yearCode: "",
+    collector: "",
+    serial: "",
+    fullFormNo: ""
+  };
+
+  var toastEl = document.getElementById('toast');
+  var toastText = document.getElementById('toastText');
+  var progressBar = document.getElementById('progressBar');
+
+  function showToast(msg) {
+    toastText.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(function() { toastEl.classList.remove('show') }, 3000);
+  }
+
+  function csvEscape(value) {
+    var v = value == null ? "" : String(value);
+    v = v.replace(/"/g, '""');
+    return '"' + v + '"';
+  }
+
+  var stepLogin = document.getElementById('step-login');
+  var stepFormNo = document.getElementById('step-formno');
+  var stepForm = document.getElementById('step-form');
+  var stepQR = document.getElementById('step-qr');
+
+  function showStep(step) {
+    stepLogin.classList.add('hidden');
+    stepFormNo.classList.add('hidden');
+    stepForm.classList.add('hidden');
+    stepQR.classList.add('hidden');
+
+    if (step === 'login') {
+      stepLogin.classList.remove('hidden');
+      progressBar.style.width = '33%';
+    }
+    if (step === 'formno') {
+      stepFormNo.classList.remove('hidden');
+      progressBar.style.width = '66%';
+    }
+    if (step === 'form') {
+      stepForm.classList.remove('hidden');
+      progressBar.style.width = '90%';
+    }
+    if (step === 'qr') {
+      stepQR.classList.remove('hidden');
+      progressBar.style.width = '100%';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  var loginBarangay = document.getElementById('loginBarangay');
+  var loginYear = document.getElementById('loginYear');
+  var loginCollector = document.getElementById('loginCollector');
+  var btnLoginProceed = document.getElementById('btnLoginProceed');
+
+  function setupUppercaseFields() {
+    var uppercaseFields = [
+      'full_name', 'nickname', 'pob', 'religion', 'sitio_purok', 'address',
+      'school', 'course', 'skills', 'orgs', 'lead_pos',
+      'loginCollector', 'data_collector_name'
+    ];
+    
+    uppercaseFields.forEach(function(fieldId) {
+      var field = document.getElementById(fieldId);
+      if (field) {
+        if (field.value) field.value = field.value.toUpperCase();
+        
+        field.addEventListener('input', function() {
+          var start = this.selectionStart;
+          var end = this.selectionEnd;
+          this.value = this.value.toUpperCase();
+          this.setSelectionRange(start, end);
+        });
+        
+        field.addEventListener('blur', function() {
+          this.value = this.value.toUpperCase();
+        });
+      }
+    });
+  }
+
+  btnLoginProceed.addEventListener('click', function() {
+    var brgyCode = loginBarangay.value;
+    
+    // FIX 1: Removed modern Optional Chaining (?.) syntax which breaks old devices
+    var brgyName = loginBarangay.selectedIndex >= 0 ? loginBarangay.options[loginBarangay.selectedIndex].text : "";
+    
+    var yearCode = loginYear.value;
+    var collector = loginCollector.value.trim();
+
+    if (!brgyCode || !yearCode || !collector) {
+      showToast('Please complete all login fields.');
+      return;
+    }
+
+    state.barangayCode = brgyCode;
+    state.barangayName = brgyName;
+    state.yearCode = yearCode;
+    state.collector = collector;
+
+    document.getElementById('data_collector_name').value = collector;
+    initializeCitizenship();
+    updateFormNoPreview();
+    setupUppercaseFields();
+    showStep('formno');
+  });
+
+  var serialInput = document.getElementById('serialInput');
+  var fullFormNoPreview = document.getElementById('fullFormNoPreview');
+  var btnFormNoBack = document.getElementById('btnFormNoBack');
+  var btnFormNoProceed = document.getElementById('btnFormNoProceed');
+
+  function updateFormNoPreview() {
+    if (!serialInput || !fullFormNoPreview) return;
+
+    var serial = serialInput.value;
+    if (!serial || Number(serial) <= 0) {
+      serial = "0";
+    }
+    
+    // FIX 2: Replaced padStart() with backwards-compatible padding logic
+    serial = String(parseInt(serial, 10));
+    while (serial.length < 5) {
+      serial = '0' + serial;
+    }
+    
+    state.serial = serial;
+
+    var fullFormNo = "SK-Mal-" + state.barangayCode + "-" + state.yearCode + "-" + serial;
+    state.fullFormNo = fullFormNo;
+    fullFormNoPreview.textContent = fullFormNo;
+  }
+
+  serialInput.addEventListener('input', updateFormNoPreview);
+
+  btnFormNoBack.addEventListener('click', function() {
+    showStep('login');
+  });
+
+  btnFormNoProceed.addEventListener('click', function() {
+    if (!state.serial || Number(state.serial) <= 0) {
+      showToast('Please enter a valid last 5 digits.');
+      return;
+    }
+    document.getElementById('summaryBarangay').textContent = state.barangayName;
+    document.getElementById('summaryFormNo').textContent = state.fullFormNo;
+    
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('date_accomplished').value = today;
+    document.getElementById('date_received').value = today;
+    
+    setupUppercaseFields();
+    showStep('form');
+  });
+
+  function createChipGroup(containerId, options, multiple) {
+    if (typeof multiple === 'undefined') multiple = true;
+    var container = document.getElementById(containerId);
+    container.innerHTML = "";
+    
+    options.forEach(function(opt) {
+      var label = document.createElement('label');
+      label.className = 'chip';
+      
+      var input = document.createElement('input');
+      input.type = multiple ? 'checkbox' : 'radio';
+      input.name = containerId + (multiple ? '[]' : '');
+      input.value = opt.value;
+      
+      var span = document.createElement('span');
+      span.textContent = opt.label;
+      
+      label.appendChild(input);
+      label.appendChild(span);
+      
+      input.addEventListener('change', function() {
+        if (!multiple) {
+          // FIX 3: Replaced NodeList forEach for radio button clearing
+          var chips = container.querySelectorAll('.chip');
+          for (var i = 0; i < chips.length; i++) {
+            chips[i].classList.remove('active');
+          }
+        }
+        if (input.checked) {
+          label.classList.add('active');
+        } else {
+          label.classList.remove('active');
+        }
+      });
+
+      container.appendChild(label);
+    });
+  }
+
+  // Initialize Chips
+  createChipGroup('interestsGroup', [
+    { value: 'Education', label: 'Education' },
+    { value: 'Health', label: 'Health' },
+    { value: 'Environment', label: 'Environment' },
+    { value: 'Sports', label: 'Sports' },
+    { value: 'Arts & Culture', label: 'Arts & Culture' },
+    { value: 'Livelihood', label: 'Livelihood' },
+    { value: 'Governance', label: 'Governance' },
+    { value: 'Digital Innovation', label: 'Digital Innovation' },
+    { value: 'Disaster Response', label: 'Disaster Response' },
+    { value: 'Gender Equality', label: 'Gender Equality' },
+    { value: 'Entrepreneurship', label: 'Entrepreneurship' }
+  ], true);
+
+  createChipGroup('sectorGroup', [
+    { value: 'OSY', label: 'Out-of-School Youth' },
+    { value: 'ISY', label: 'In-School Youth' },
+    { value: 'WRK', label: 'Working Youth' },
+    { value: 'PWD', label: 'Youth with Disability' },
+    { value: 'IND', label: 'Indigenous Youth' },
+    { value: 'SPY', label: 'Single Parent Youth' },
+    { value: 'LGBT', label: 'LGBTQIA+ Youth' },
+    { value: 'CICL', label: 'Youth in Conflict with Law' }
+  ], true);
+
+  createChipGroup('incomeGroup', [
+    { value: 'B1', label: 'Below ₱10,000' },
+    { value: 'B2', label: '₱10,001–₱20,000' },
+    { value: 'B3', label: '₱20,001–₱30,000' },
+    { value: 'A3', label: 'Above ₱30,000' }
+  ], false);
+
+  createChipGroup('internetAccessGroup', [
+    { value: 'Y', label: 'Yes' },
+    { value: 'N', label: 'No' }
+  ], false);
+
+  createChipGroup('internetTypeGroup', [
+    { value: 'MD', label: 'Mobile Data' },
+    { value: 'WF', label: 'Wi-Fi' },
+    { value: 'NO', label: 'None' }
+  ], false);
+
+  createChipGroup('announceModeGroup', [
+    { value: 'TXT', label: 'Text Message' },
+    { value: 'FBM', label: 'FB Messenger' },
+    { value: 'BRG', label: 'Barangay Posting' },
+    { value: 'EML', label: 'Email' }
+  ], true);
+
+  createChipGroup('programsGroup', [
+    { value: 'SKL', label: 'Skills Training' },
+    { value: 'SCH', label: 'Scholarships' },
+    { value: 'JOB', label: 'Job Opportunities' },
+    { value: 'YLC', label: 'Youth Leadership Camps' },
+    { value: 'SPA', label: 'Sports & Arts' },
+    { value: 'HLT', label: 'Health & Wellness' },
+    { value: 'MNT', label: 'Mental Health Support' },
+    { value: 'ENT', label: 'Livelihood' },
+    { value: 'ENV', label: 'Environmental' }
+  ], true);
+
+  createChipGroup('participationGroup', [
+    { value: 'VOL', label: 'As a Volunteer' },
+    { value: 'LDR', label: 'As a Leader' },
+    { value: 'PLN', label: 'As a Planner' },
+    { value: 'PAR', label: 'As a Participant' }
+  ], true);
+
+  var dobInput = document.getElementById('dob');
+  var ageInput = document.getElementById('age');
+  var citizenshipInput = document.getElementById('citizenship');
+
+  function initializeCitizenship() {
+    if (citizenshipInput) {
+      citizenshipInput.value = 'Filipino';
+    }
+  }
+
+  function calculateAge(dobString) {
+    if (!dobString) {
+      ageInput.value = '';
+      return;
+    }
+    var dob = new Date(dobString);
+    var today = new Date();
+    var age = today.getFullYear() - dob.getFullYear();
+    var monthDiff = today.getMonth() - dob.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+      age--;
+    }
+    ageInput.value = age >= 0 ? age : '';
+  }
+
+  dobInput.addEventListener('change', function() { calculateAge(dobInput.value); });
+  dobInput.addEventListener('input', function() { calculateAge(dobInput.value); });
+
+  var youthOrgMemberSelect = document.getElementById('youth_org_member');
+  var orgFields = document.getElementById('org_fields');
+  var orgsInput = document.getElementById('orgs');
+  var leadPosInput = document.getElementById('lead_pos');
+
+  youthOrgMemberSelect.addEventListener('change', function() {
+    if (this.value === 'Yes') {
+      orgFields.style.display = 'block';
+      orgsInput.value = '';
+      leadPosInput.value = '';
+    } else {
+      orgFields.style.display = 'none';
+      orgsInput.value = this.value === 'No' ? 'N/A' : '';
+      leadPosInput.value = this.value === 'No' ? 'N/A' : '';
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    initializeCitizenship();
+    setupUppercaseFields();
+  });
+
+  var btnFormBack = document.getElementById('btnFormBack');
+  btnFormBack.addEventListener('click', function() {
+    showStep('formno');
+  });
+
+  var surveyForm = document.getElementById('surveyForm');
+  var btnSaveForm = document.getElementById('btnSaveForm');
+  var qrContainer = document.getElementById('qrContainer');
+  var qrFormNoLabel = document.getElementById('qrFormNoLabel');
+  var btnNewRespondent = document.getElementById('btnNewRespondent');
+
+  function collectChipValues(containerId) {
+    var container = document.getElementById(containerId);
+    var inputs = container.querySelectorAll('input');
+    
+    // Safely convert inputs to Array for `.some()` equivalent backwards compatibility
+    var inputsArray = [];
+    for(var j=0; j<inputs.length; j++) { inputsArray.push(inputs[j]); }
+    
+    var multiple = false;
+    for(var k=0; k<inputsArray.length; k++) {
+      if(inputsArray[k].name.indexOf('[]') !== -1) { multiple = true; break; }
+    }
+    
+    if (!multiple) {
+      var checked = container.querySelector('input:checked');
+      return checked ? checked.value : "";
+    } else {
+      var checkedValues = [];
+      for(var i=0; i<inputsArray.length; i++) {
+        if(inputsArray[i].checked) checkedValues.push(inputsArray[i].value);
+      }
+      return checkedValues;
+    }
+  }
+
+  btnSaveForm.addEventListener('click', function() {
+    if (!surveyForm.checkValidity()) {
+      surveyForm.reportValidity();
+      showToast('Please fill out all required fields.');
+      return;
+    }
+
+    var now = new Date().toISOString().slice(0, 19);
+
+    var interests = collectChipValues('interestsGroup');
+    var sectors = collectChipValues('sectorGroup');
+    var income = collectChipValues('incomeGroup');
+    var internetAccess = collectChipValues('internetAccessGroup');
+    var internetType = collectChipValues('internetTypeGroup');
+    var announceMode = collectChipValues('announceModeGroup');
+    var programs = collectChipValues('programsGroup');
+    var participation = collectChipValues('participationGroup');
+
+    var maps = {
+      sex: { Male: 'M', Female: 'F', 'Prefer not to say': 'P' },
+      civil_status: { Single: 'S', Married: 'M', Widowed: 'W', Separated: 'D' },
+      educ_status: { 'In-School Youth': 'ISY', 'Out-of-School Youth': 'OSY' },
+      highest_educ: {
+        Elementary: 'E',
+        'Junior HS': 'JH',
+        'Senior HS': 'SH',
+        Vocational: 'V',
+        College: 'C',
+        'Post-Graduate': 'PG'
+      },
+      employment_status: {
+        Student: 'ST',
+        Employed: 'E',
+        'Self-Employed': 'SE',
+        Unemployed: 'U'
+      }
+    };
+    
+    // Get form elements manually to avoid FormData compatibility issues
+    var elFullName = document.getElementById('full_name').value || "";
+    var elNickName = document.getElementById('nickname').value || "";
+    var elSex = document.getElementById('sex').value || "";
+    var elDob = document.getElementById('dob').value || "";
+    var elAge = document.getElementById('age').value || "";
+    var elPob = document.getElementById('pob').value || "";
+    var elCivilStatus = document.getElementById('civil_status').value || "";
+    var elTribe = document.getElementById('tribe').value || "";
+    var elReligion = document.getElementById('religion').value || "";
+    var elSitio = document.getElementById('sitio_purok').value || "";
+    var elAddress = document.getElementById('address').value || "";
+    var elPhone = document.getElementById('contact_no').value || "";
+    var elEmail = document.getElementById('email').value || "";
+    var elEducStatus = document.getElementById('educ_status').value || "";
+    var elHighEduc = document.getElementById('highest_educ').value || "";
+    var elSchool = document.getElementById('school').value || "";
+    var elCourse = document.getElementById('course').value || "";
+    var elEmpStatus = document.getElementById('employment_status').value || "";
+    var elNatureWork = document.getElementById('nature_of_work').value || "";
+    var elSkills = document.getElementById('skills').value || "";
+    var elLang = document.getElementById('languages').value || "";
+    var elYouthOrg = document.getElementById('youth_org_member').value || "";
+    var elOrgs = document.getElementById('orgs').value || "";
+    var elLeadPos = document.getElementById('lead_pos').value || "";
+    var elVol = document.getElementById('volunteer_activities').value || "";
+    var elHH = document.getElementById('hh_members').value || "";
+    var elGoals = document.getElementById('goals').value || "";
+    var elDateAcc = document.getElementById('date_accomplished').value || "";
+    var elDateRec = document.getElementById('date_received').value || "";
+
+    var data = {
+      t: now,
+      b: state.barangayName.slice(0, 20),
+      fn: elFullName.slice(0, 40),
+      nk: elNickName.slice(0, 15),
+      sx: maps.sex[elSex] || "",
+      dob: elDob,
+      age: elAge,
+      pob: elPob.slice(0, 30),
+      cs: maps.civil_status[elCivilStatus] || "",
+      trb: elTribe,
+      cit: citizenshipInput.value || "Filipino",
+      rel: elReligion.slice(0, 15),
+      sitio: elSitio.slice(0, 50),
+      addr: elAddress.slice(0, 60),
+      ph: elPhone.slice(0, 15),
+      em: elEmail.slice(0, 30),
+      es: maps.educ_status[elEducStatus] || "",
+      he: maps.highest_educ[elHighEduc] || "",
+      sch: elSchool.slice(0, 30),
+      crs: elCourse.slice(0, 25),
+      jobs: maps.employment_status[elEmpStatus] || "",
+      nw: elNatureWork,
+      skl: elSkills.slice(0, 40),
+      lang: elLang,
+      yom: elYouthOrg,
+      org: elOrgs.slice(0, 40),
+      lp: elLeadPos.slice(0, 25),
+      vol: elVol.slice(0, 100),
+      intr: (Array.isArray(interests) ? interests : []).map(function(i){ return i.slice(0, 4) }).join(';'),
+      sec: (Array.isArray(sectors) ? sectors : []).map(function(s){ return s.slice(0, 4) }).join(';'),
+      hhm: elHH,
+      inc: income || "",
+      ia: internetAccess || "",
+      it: internetType || "",
+      am: (Array.isArray(announceMode) ? announceMode : []).map(function(a){ return a.slice(0, 3) }).join(';'),
+      gl: elGoals.slice(0, 150),
+      pgm: (Array.isArray(programs) ? programs : []).map(function(p){ return p.slice(0, 4) }).join(';'),
+      pm: (Array.isArray(participation) ? participation : []).map(function(p){ return p.slice(0, 3) }).join(';'),
+      consent: "Yes",
+      dac: elDateAcc,
+      dc: state.collector.slice(0, 25),
+      dr: elDateRec,
+      fno: state.fullFormNo,
+      bc: state.barangayCode,
+      yc: state.yearCode
+    };
+
+    var csvFields = [
+      't', 'fno', 'b', 'fn', 'nk', 'sx', 'dob', 'age', 'pob', 'cs', 'trb', 'cit', 'rel', 
+      'sitio', 'addr', 'ph', 'em', 'es', 'he', 'sch', 'crs', 'jobs', 'nw', 'skl', 'lang', 
+      'yom', 'org', 'lp', 'vol', 'intr', 'sec', 'hhm', 'inc', 'ia', 'it', 'am', 'gl', 
+      'pgm', 'pm', 'consent', 'dac', 'dc', 'dr'
+    ];
+
+    var csvLine = csvFields.map(function(key) { return csvEscape(data[key] || ""); }).join(",");
+
+    // Kodular/AppInventor communication
+    if (window.Kodular && window.Kodular.setWebViewString) {
+      window.Kodular.setWebViewString(csvLine);
+    } else if (window.AppInventor && window.AppInventor.setWebViewString) {
+      window.AppInventor.setWebViewString(csvLine);
+    } else {
+      console.log("CSV line:", csvLine);
+      showToast('Generated! Preview mode: CSV printed in console.');
+    }
+
+    // Generate QR
+    var jsonString = JSON.stringify(data);
+    var qr = qrcode(0, 'Q');
+    qr.addData(jsonString);
+    qr.make();
+    qrContainer.innerHTML = qr.createImgTag(7, 0);
+
+    qrFormNoLabel.textContent = state.fullFormNo;
+    showStep('qr');
+  });
+
+  btnNewRespondent.addEventListener('click', function() {
+    surveyForm.reset();
+    
+    // Clear chip active classes visually safely
+    var activeChips = document.querySelectorAll('.chip.active');
+    for (var i = 0; i < activeChips.length; i++) {
+      activeChips[i].classList.remove('active');
+    }
+
+    initializeCitizenship();
+    serialInput.value = "";
+    updateFormNoPreview();
+    
+    orgFields.style.display = 'none';
+    orgsInput.value = '';
+    leadPosInput.value = '';
+    
+    setupUppercaseFields();
+    showStep('formno');
+  });
+</script>
+</body>
+</html>

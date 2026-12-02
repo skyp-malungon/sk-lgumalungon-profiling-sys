@@ -1187,3 +1187,194 @@ body.is-printing #printArea { display: block !important; }
     background: rgba(2, 6, 23, 0.72) !important;
 }
 
+/* ===============================================================
+   ADMIN SUPABASE CLOUD DATABASE SETTINGS CARD
+   =============================================================== */
+.cloud-db-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid #10b981;
+    border-radius: var(--radius-md);
+    padding: 1.75rem 2rem;
+    box-shadow: var(--shadow);
+}
+
+.cloud-db-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.35rem;
+}
+
+.cloud-db-icon-wrap {
+    font-size: 1.75rem;
+    line-height: 1;
+    color: #10b981;
+    padding-top: 0.1rem;
+}
+
+.cloud-db-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--dark);
+    margin: 0 0 0.25rem;
+}
+
+.cloud-db-subtitle {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+}
+
+.cloud-db-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--dark);
+}
+
+.cloud-db-status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.cloud-db-status.is-testing .cloud-db-status-dot {
+    background: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+}
+
+.cloud-db-status.is-error .cloud-db-status-dot {
+    background: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.cloud-db-panel {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1.35rem 1.5rem;
+}
+
+.cloud-db-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--dark);
+}
+
+.cloud-db-source {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+}
+
+.cloud-db-input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.875rem;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 0.35rem;
+    padding: 0.65rem 0.9rem;
+    color: var(--dark);
+}
+
+.cloud-db-input:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.cloud-db-key-wrap {
+    position: relative;
+}
+
+.cloud-db-eye-btn {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+}
+
+.cloud-db-eye-btn:hover {
+    color: var(--dark);
+}
+
+.cloud-db-btn-test {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--dark);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 0.68rem 1.2rem;
+    border-radius: 0.3rem;
+}
+
+.cloud-db-btn-test i {
+    color: #10b981;
+}
+
+.cloud-db-btn-test:hover {
+    background: var(--surface-subtle);
+    border-color: #10b981;
+}
+
+.cloud-db-btn-save {
+    background: #10b981;
+    border: 1px solid #059669;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 0.68rem 1.35rem;
+    border-radius: 0.3rem;
+}
+
+.cloud-db-btn-save:hover {
+    background: #059669;
+    color: #ffffff;
+}
+
+.cloud-db-btn-reset {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+    padding: 0.68rem 0.9rem;
+    border-radius: 0.3rem;
+}
+
+.cloud-db-btn-reset:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+    background: var(--danger-soft);
+}
+
+[data-theme="dark"] .cloud-db-title,
+[data-theme="dark"] .cloud-db-status,
+[data-theme="dark"] .cloud-db-label {
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .cloud-db-input {
+    background: #0b1120;
+    color: #f1f5f9;
+}
+
+

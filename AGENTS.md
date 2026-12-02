@@ -2,50 +2,48 @@
 ## Municipality of Malungon, Province of Sarangani
 
 ### 1. Repository Architecture & Layout
-- `public/`: Production assets hosted on Firebase Hosting.
-  - `index.html`: Admin and Barangay analytics dashboard, youth registry table, reports preview, audit logs, and account management views.
-  - `login.html`: Unified authentication portal supporting Google Sign-In and Username/Password with Admin Approval enforcement.
-  - `app.js`: Core client-side controller managing Firestore reads/writes, dynamic age recomputation, chart rendering (Google Charts), and user access controls.
-  - `csv-parser.js`: In-browser PapaParse engine for parsing 42/43-column survey CSVs, auto-expanding Malungon demographic shortcodes, and concurrently committing records to Firestore.
-  - `ui-alerts.js`: SweetAlert2 notification system for alerts, confirmations, toasts, and loading spinners supporting Light and Dark themes.
-  - `firebase-config.js`: Firebase client initialization with offline IndexedDB persistence.
-  - `style.css`: Modern responsive styles, printing rules, and full dark-theme overrides.
-- `firestore.rules`: Cloud Firestore Security Rules v2 enforcing multi-tenant Barangay isolation, role-based access control, strict type checking, and AST budget compliance.
-- `firestore.indexes.json`: Composite indexes for querying youth profiles, users, and audit logs.
-- `firebase.json`: Firebase Hosting and Firestore configuration.
-- `components/`: Reference Google Apps Script, form generator templates, and Android survey APK.
+- `src/`: Strict TypeScript source files compiled to `public/*.js` via `npm run build` (`tsc`).
+  - `src/shared.ts`: Shared interfaces (`YouthProfile`, `UserAccount`, `AuditLogRow`), 31-barangay constants (`BARANGAYS`, `BARANGAY_CODE_MAP`), and safe helpers (`escapeHtml`, `calculateAgeFromDob`, `getAgeBracketLabel`, `formatLocalDate`, `formatDateTimeDisplay`).
+  - `src/app.ts`: Admin and Barangay dashboard controller (Supabase reads/writes, dynamic age recomputation, Google Charts, official reports, audit logs, and account approvals).
+  - `src/login.ts`: Authentication portal controller supporting Supabase Google OAuth and Username/Password with Admin Approval enforcement.
+  - `src/prof.ts`: Public 7-step eProfiling portal controller with local offline queue (`localStorage`) and auto-sync on reconnection.
+  - `src/csv-parser.ts`: In-browser PapaParse engine for 42/43-column survey CSVs, Malungon shortcode expansion, and chunked Supabase upserts.
+  - `src/supabase-config.ts`: Supabase JS v2 client initialization and row mappers (`mapProfileToDb`, `mapDbToProfile`, `mapUserFromDb`, `fetchAllYouthProfiles`).
+  - `src/ui-alerts.ts`: SweetAlert2 dialog/toast/loader wrappers and Light/Dark theme controller.
+- `public/`: Production static assets hosted on Firebase Hosting (`index.html`, `login.html`, `profiling.html`, stylesheets, favicons, and compiled JS).
+- `supabase/migrations/`:
+  - `001_initial_schema.sql`: PostgreSQL tables, indexes, RLS policies, and atomic RPCs (`increment_counter`, `approve_online_submissions`).
+  - `002_hardening_and_fixes.sql`: Hardened `increment_counter` ID validation, payload size limit, audit log actor trigger, safe `approve_online_submissions` casting, and `delete_user_account` RPC.
+- `tests/system.test.mjs`: Automated Node unit tests for date/age calculations, XSS escaping, CSV parsing, and DB mappers.
+- `firebase.json`: Firebase Hosting configuration (`public/`).
+- `components/`: Reference Google Apps Script, form generator templates, and Android survey APKs.
 
 ---
 
 ### 2. Multi-Tenant Role-Based Access Control (RBAC)
 - **Municipal Administrator (`role: 'Admin'`):**
   - Jurisdiction: All 31 Barangays of Malungon.
-  - Privileges: Cross-barangay comparative analytics, youth profile management, web form sync from `online_submissions`, audit log oversight, and user account review/approval/deactivation.
+  - Privileges: Cross-barangay comparative analytics, youth profile management, web form sync from `online_submissions`, audit log oversight, and user account review/approval/deactivation/deletion.
 - **Barangay Council User (`role: 'Barangay User'`):**
-  - Jurisdiction: Scoped strictly to assigned Barangay (`userData.barangay`).
+  - Jurisdiction: Scoped strictly to assigned Barangay (`userData.barangay`) via Supabase Row Level Security (`can_access_barangay`).
   - Restrictions: Can only query and mutate youth records and audit logs belonging to their own barangay. Cannot approve accounts or sync global web submissions.
 - **Fail-Closed Approval System:**
-  - All new registrations (Google or Password) start as `status: 'Pending', isApproved: false`.
-  - Non-approved users are immediately rejected by `auth.onAuthStateChanged()` on the frontend and blocked by `isApprovedUser()` in Firestore Security Rules.
+  - All new registrations (Google or Password) start as `status: 'Pending', is_approved: false`.
+  - Non-approved users are immediately signed out on the frontend and blocked by `is_approved_user()` / `can_access_barangay()` in PostgreSQL RLS.
 
 ---
 
-### 3. Firestore Rules Guidelines & Constraints
-- Rules Version: `rules_version = '2';`.
-- Max AST & Evaluation Budget: Avoid deeply nested map operations and excessive `get()` calls (max 10 `get()` per evaluation, and batch writes count against 20 lookups).
-- Data Nullability: Helper validators (`isShortStr`, `isLongStr`, `isDateVal`, `isAgeVal`, `isCalcAgeVal`, `isHouseholdMembersVal`) MUST allow `null` or absent values to accommodate optional survey fields.
-- Document Keys: `isValidYouthProfile` and `isValidYouthProfileUpdate` enforce strict whitelist matching `youthProfileKeys()`.
-
----
-
-### 4. Deployment & Maintenance Runbook
-- **Test Firestore Rules:**
+### 3. Build, Test & Deployment Runbook
+- **Typecheck, Build & Test:**
   ```bash
-  firebase deploy --only firestore:rules --dry-run
+  npm run typecheck
+  npm run build
+  npm test
   ```
-- **Deploy to Production:**
+- **Deploy Hosting to Production:**
   ```bash
-  firebase deploy --only hosting,firestore
+  npm run build
+  firebase deploy --only hosting
   ```
 - **Git Push:**
   ```bash
