@@ -263,16 +263,12 @@ function applyRoleBasedUI(): void {
   }
 
   const tabUsersNav = document.getElementById('tab-users-nav-item');
-  const tabDatabaseNav = document.getElementById('tab-database-nav-item');
 
   if (USER_ROLE === 'Admin') {
     if (tabUsersNav) tabUsersNav.style.display = 'list-item';
-    if (tabDatabaseNav) tabDatabaseNav.style.display = 'list-item';
     checkPendingUsersCount();
-    loadCloudDbSettings();
   } else {
     if (tabUsersNav) tabUsersNav.style.display = 'none';
-    if (tabDatabaseNav) tabDatabaseNav.style.display = 'none';
 
     const brgyHeader = document.querySelector('.brand-section p') as HTMLElement | null;
     if (brgyHeader) brgyHeader.innerText = `Barangay ${USER_BRGY}, Municipality of Malungon`;
@@ -2262,136 +2258,5 @@ async function deleteUserAccount(userId: string, username: string): Promise<void
     } catch (err: any) {
       uiAlert({ type: 'error', title: 'Delete Failed', text: 'Failed to delete user: ' + (err?.message || '') });
     }
-  }
-}
-
-// ===============================================================
-// SUPABASE CLOUD DATABASE CONNECTION PANEL (MUNICIPAL ADMIN)
-// ===============================================================
-
-function setCloudDbStatus(state: 'connected' | 'testing' | 'error', label: string): void {
-  const badge = document.getElementById('cloudDbStatusBadge');
-  const textEl = document.getElementById('cloudDbStatusText');
-  if (badge) {
-    badge.classList.remove('is-testing', 'is-error');
-    if (state === 'testing') badge.classList.add('is-testing');
-    else if (state === 'error') badge.classList.add('is-error');
-  }
-  if (textEl) textEl.textContent = label;
-}
-
-function loadCloudDbSettings(): void {
-  if (USER_ROLE !== 'Admin') return;
-  const cfg = getSupabaseConfig();
-  const urlInput = document.getElementById('cloudDbUrlInput') as HTMLInputElement | null;
-  const keyInput = document.getElementById('cloudDbKeyInput') as HTMLInputElement | null;
-  const sourceEl = document.getElementById('cloudDbSourceLabel');
-
-  if (urlInput) urlInput.value = cfg.url;
-  if (keyInput) keyInput.value = cfg.anonKey;
-  if (sourceEl) sourceEl.textContent = `SOURCE: ${cfg.source}`;
-  setCloudDbStatus('connected', 'CLOUD CONNECTED');
-}
-
-function toggleCloudDbKeyVisibility(): void {
-  const keyInput = document.getElementById('cloudDbKeyInput') as HTMLInputElement | null;
-  const btn = document.getElementById('cloudDbToggleKeyBtn');
-  const icon = btn?.querySelector('i');
-  if (!keyInput || !btn || !icon) return;
-
-  if (keyInput.type === 'password') {
-    keyInput.type = 'text';
-    icon.classList.replace('bi-eye', 'bi-eye-slash');
-    btn.setAttribute('aria-label', 'Hide anon public key');
-  } else {
-    keyInput.type = 'password';
-    icon.classList.replace('bi-eye-slash', 'bi-eye');
-    btn.setAttribute('aria-label', 'Show anon public key');
-  }
-}
-
-async function handleTestCloudDbConnection(): Promise<void> {
-  if (USER_ROLE !== 'Admin') return;
-  const url = (document.getElementById('cloudDbUrlInput') as HTMLInputElement | null)?.value || '';
-  const key = (document.getElementById('cloudDbKeyInput') as HTMLInputElement | null)?.value || '';
-  const btn = document.getElementById('btnTestCloudDb') as HTMLButtonElement | null;
-
-  if (btn) btn.disabled = true;
-  setCloudDbStatus('testing', 'TESTING CONNECTION...');
-
-  try {
-    const result = await testSupabaseConnection(url, key);
-    if (result.ok) {
-      setCloudDbStatus('connected', 'CLOUD CONNECTED');
-      uiToast('success', 'Supabase Connected', result.message);
-    } else {
-      setCloudDbStatus('error', 'CONNECTION FAILED');
-      uiAlert({ type: 'error', title: 'Connection Test Failed', text: result.message });
-    }
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-async function handleSaveCloudDbConnection(): Promise<void> {
-  if (USER_ROLE !== 'Admin') return;
-  const url = (document.getElementById('cloudDbUrlInput') as HTMLInputElement | null)?.value || '';
-  const key = (document.getElementById('cloudDbKeyInput') as HTMLInputElement | null)?.value || '';
-  const btn = document.getElementById('btnSaveCloudDb') as HTMLButtonElement | null;
-
-  if (btn) btn.disabled = true;
-  setCloudDbStatus('testing', 'VERIFYING...');
-
-  try {
-    const testRes = await testSupabaseConnection(url, key);
-    if (!testRes.ok) {
-      setCloudDbStatus('error', 'CONNECTION FAILED');
-      uiAlert({ type: 'error', title: 'Cannot Save Connection', text: testRes.message });
-      return;
-    }
-
-    const saved = saveSupabaseConfigOverride(url, key);
-    const sourceEl = document.getElementById('cloudDbSourceLabel');
-    if (sourceEl) sourceEl.textContent = `SOURCE: ${saved.source}`;
-    setCloudDbStatus('connected', 'CLOUD CONNECTED');
-
-    const confirmReload = await uiConfirm({
-      type: 'success',
-      title: 'Supabase Configuration Saved',
-      text: `Verified connection (${testRes.message}). Reload dashboard now to bind all live sessions to this Supabase project?`,
-      confirmText: 'Reload Now',
-      cancelText: 'Later'
-    });
-    if (confirmReload.isConfirmed) {
-      window.location.reload();
-    }
-  } catch (err: any) {
-    setCloudDbStatus('error', 'INVALID CONFIG');
-    uiAlert({ type: 'warning', title: 'Invalid Configuration', text: err?.message || 'Unable to save settings.' });
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-async function handleResetCloudDbOverride(): Promise<void> {
-  if (USER_ROLE !== 'Admin') return;
-  const current = getSupabaseConfig();
-  if (current.source === 'BUILD ENVIRONMENT') {
-    loadCloudDbSettings();
-    uiToast('info', 'Already Default', 'Using Build Environment Supabase configuration.');
-    return;
-  }
-
-  const res = await uiConfirm({
-    type: 'warning',
-    title: 'Reset Supabase Override?',
-    text: 'Remove your local browser override and revert to the Build Environment Supabase configuration?',
-    confirmText: 'Reset & Reload',
-    danger: true
-  });
-
-  if (res.isConfirmed) {
-    clearSupabaseConfigOverride();
-    window.location.reload();
   }
 }

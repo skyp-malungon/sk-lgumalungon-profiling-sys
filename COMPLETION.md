@@ -54,4 +54,3 @@ All system components—including the public self-registration portal (`profilin
 - **Authentication:** Supabase Auth (Google OAuth + Username/Password) with fail-closed Admin Approval (`status = 'Approved'`, `is_approved = true`).
 - **Multi-Tenant Barangay Isolation:** Enforced at the PostgreSQL layer via `is_approved_user()`, `is_admin()`, and `can_access_barangay(barangay)`.
 - **Admin Credentials:** Managed exclusively in the **Supabase Auth Dashboard** (rotate any default credentials before production use).
-- **Database Connection Management:** Municipal Admins can inspect, test, and override the active Supabase Project URL and Anon Public Key directly from the **Cloud DB** tab in the dashboard.

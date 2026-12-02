@@ -3,115 +3,8 @@
 // Municipality of Malungon, Province of Sarangani
 // ===============================================================
 
-const DEFAULT_SUPABASE_URL = 'https://xhxruvnulquwqrptcwef.supabase.co';
-const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_UjqfPNubQIXk5RLl4_tLbQ_8VFujpmv';
-const SUPABASE_URL_OVERRIDE_KEY = 'sk_supabase_url_override';
-const SUPABASE_KEY_OVERRIDE_KEY = 'sk_supabase_anon_key_override';
-
-interface SupabaseResolvedConfig {
-  url: string;
-  anonKey: string;
-  source: 'BUILD ENVIRONMENT' | 'LOCAL OVERRIDE';
-}
-
-function getSupabaseConfig(): SupabaseResolvedConfig {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      const savedUrl = (localStorage.getItem(SUPABASE_URL_OVERRIDE_KEY) || '').trim().replace(/\/+$/, '');
-      const savedKey = (localStorage.getItem(SUPABASE_KEY_OVERRIDE_KEY) || '').trim();
-      if (savedUrl && savedKey && /^https:\/\/[a-z0-9.-]+/i.test(savedUrl)) {
-        return { url: savedUrl, anonKey: savedKey, source: 'LOCAL OVERRIDE' };
-      }
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-  return {
-    url: DEFAULT_SUPABASE_URL,
-    anonKey: DEFAULT_SUPABASE_ANON_KEY,
-    source: 'BUILD ENVIRONMENT'
-  };
-}
-
-function saveSupabaseConfigOverride(url: string, anonKey: string): SupabaseResolvedConfig {
-  const cleanUrl = url.trim().replace(/\/+$/, '');
-  const cleanKey = anonKey.trim();
-  if (!/^https:\/\/[a-z0-9.-]+/i.test(cleanUrl)) {
-    throw new Error('Supabase Project URL must start with https://');
-  }
-  if (!cleanKey || cleanKey.length < 16) {
-    throw new Error('Please enter a valid Supabase Anon Public Key.');
-  }
-
-  if (cleanUrl === DEFAULT_SUPABASE_URL && cleanKey === DEFAULT_SUPABASE_ANON_KEY) {
-    clearSupabaseConfigOverride();
-    return getSupabaseConfig();
-  }
-
-  localStorage.setItem(SUPABASE_URL_OVERRIDE_KEY, cleanUrl);
-  localStorage.setItem(SUPABASE_KEY_OVERRIDE_KEY, cleanKey);
-  return { url: cleanUrl, anonKey: cleanKey, source: 'LOCAL OVERRIDE' };
-}
-
-function clearSupabaseConfigOverride(): void {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(SUPABASE_URL_OVERRIDE_KEY);
-      localStorage.removeItem(SUPABASE_KEY_OVERRIDE_KEY);
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-}
-
-async function testSupabaseConnection(
-  url: string,
-  anonKey: string
-): Promise<{ ok: boolean; latencyMs: number; message: string }> {
-  const cleanUrl = url.trim().replace(/\/+$/, '');
-  const cleanKey = anonKey.trim();
-  if (!/^https:\/\/[a-z0-9.-]+/i.test(cleanUrl)) {
-    return { ok: false, latencyMs: 0, message: 'Invalid URL. Must start with https://' };
-  }
-  if (!cleanKey || cleanKey.length < 16) {
-    return { ok: false, latencyMs: 0, message: 'Anon Public Key is missing or too short.' };
-  }
-
-  const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  try {
-    const res = await fetch(`${cleanUrl}/rest/v1/`, {
-      method: 'GET',
-      headers: {
-        apikey: cleanKey,
-        Authorization: `Bearer ${cleanKey}`
-      }
-    });
-    const elapsed = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startedAt);
-    if (!res.ok) {
-      return {
-        ok: false,
-        latencyMs: elapsed,
-        message: `Supabase returned HTTP ${res.status} (${res.statusText || 'Error'})`
-      };
-    }
-    return {
-      ok: true,
-      latencyMs: elapsed,
-      message: `Connected in ${elapsed} ms`
-    };
-  } catch (err: any) {
-    const elapsed = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startedAt);
-    return {
-      ok: false,
-      latencyMs: elapsed,
-      message: err?.message || 'Network error reaching Supabase endpoint'
-    };
-  }
-}
-
-const resolvedSupabase = getSupabaseConfig();
-const SUPABASE_URL = resolvedSupabase.url;
-const SUPABASE_ANON_KEY = resolvedSupabase.anonKey;
+const SUPABASE_URL = 'https://xhxruvnulquwqrptcwef.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_UjqfPNubQIXk5RLl4_tLbQ_8VFujpmv';
 
 if (!window.supabase || typeof window.supabase.createClient !== 'function') {
   console.error('[Supabase] @supabase/supabase-js SDK failed to load.');
@@ -263,4 +156,4 @@ async function fetchAllYouthProfiles(barangayFilter: string | null): Promise<You
   return allRows;
 }
 
-console.log(`[Supabase] Client & data helpers initialized (${resolvedSupabase.source}).`);
+console.log('[Supabase] Client & data helpers initialized.');

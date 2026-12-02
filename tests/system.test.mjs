@@ -154,26 +154,3 @@ test('parseAndNormalizeCsvText aligns 42-col rows, expands shortcodes, and enfor
   assert.equal(rec['Youth Sector'], 'In-School Youth; Indigenous Youth');
   assert.equal(rec['Desired Programs'], 'Scholarships; Skills Training');
 });
-
-test('getSupabaseConfig, saveSupabaseConfigOverride, and clearSupabaseConfigOverride manage local overrides safely', () => {
-  const sb = createBrowserSandbox();
-  const initial = sb.getSupabaseConfig();
-  assert.equal(initial.source, 'BUILD ENVIRONMENT');
-  assert.ok(initial.url.startsWith('https://'));
-
-  assert.throws(
-    () => sb.saveSupabaseConfigOverride('http://insecure.example.com', 'valid-key-1234567890'),
-    /https:\/\//
-  );
-
-  const saved = sb.saveSupabaseConfigOverride('https://custom123.supabase.co/', 'sb_publishable_1234567890abcdef');
-  assert.equal(saved.source, 'LOCAL OVERRIDE');
-  assert.equal(saved.url, 'https://custom123.supabase.co');
-
-  const reloaded = sb.getSupabaseConfig();
-  assert.equal(reloaded.source, 'LOCAL OVERRIDE');
-  assert.equal(reloaded.url, 'https://custom123.supabase.co');
-
-  sb.clearSupabaseConfigOverride();
-  assert.equal(sb.getSupabaseConfig().source, 'BUILD ENVIRONMENT');
-});
